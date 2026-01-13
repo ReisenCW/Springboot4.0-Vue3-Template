@@ -34,7 +34,7 @@
             <el-divider class="divider" border-style="dashed">
                 <span class="divider-text">没有账号?</span>
             </el-divider>
-            <el-button @click="router.push('/register')" class="register-button" type="warning" plain>立即注册</el-button>
+            <el-link @click="router.push('/register')" class="register-link" plain>立即注册</el-link>
         </div>
     </div>
 </template>
@@ -89,6 +89,7 @@ function login() {
     text-align: center;
     padding: 0 40px;
     box-sizing: border-box;
+    overflow: hidden;
 }
 
 .header {
@@ -140,10 +141,15 @@ function login() {
     margin-top: 5vh;
 }
 
-.login-button, .register-button {
+.login-button {
     font-size: 18px;
     width: 80%;
     height: 45px;
+}
+
+.register-link {
+    font-size: 14px;
+    color: #f9c397;
 }
 
 .divider {

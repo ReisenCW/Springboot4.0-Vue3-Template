@@ -29,7 +29,7 @@ import authBg from '@/assets/authbg.jpg'
     background-color: rgba(0, 0, 0, 0.7);
     width: 30vw;
     min-width: 400px;
-    height: 70vh;
+    height: 80vh;
     min-height: 500px;
     top: 50%;
     left: 50%;
