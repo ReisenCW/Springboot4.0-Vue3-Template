@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.cw.backend.entity.RestBean;
 import org.cw.backend.service.AccountService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -19,12 +20,18 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.io.IOException;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfiguration {
+    @Value("${spring.frontend.url}")
+    private String frontendUrl;
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         try {
@@ -43,12 +50,17 @@ public class SecurityConfiguration {
                     )
                     .logout(logout -> logout
                             .logoutUrl("/api/auth/logout")
+                            .logoutSuccessHandler(this::onAuthenticationSuccess)
                     )
-//                    .exceptionHandling(exception -> exception
-//                            .authenticationEntryPoint(this::onAuthenticationFailure)
-//                    )
+                    .exceptionHandling(exception -> exception
+                            .authenticationEntryPoint(this::onAuthenticationFailure)
+                    )
+                    .cors(cors -> cors
+                            .configurationSource(this.corsConfiguration())
+                    )
                     // 暂时关闭csrf
                     .csrf(AbstractHttpConfigurer::disable);
+
         } catch (Exception e) {
             throw new RuntimeException("Security配置初始化失败", e);
         }
@@ -57,12 +69,34 @@ public class SecurityConfiguration {
 
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) throws IOException {
         response.setCharacterEncoding("UTF-8");
-        response.getWriter().write(JSONObject.toJSONString(RestBean.success("登录成功")));
+        String msg = "";
+        if(request.getRequestURI().startsWith("/api/auth/login")) {
+            msg = "登陆";
+        } else if(request.getRequestURI().startsWith("/api/auth/logout")) {
+            msg = "退出登录";
+        }
+        response.getWriter().write(JSONObject.toJSONString(RestBean.success(msg)));
     }
 
     public void onAuthenticationFailure(HttpServletRequest request, HttpServletResponse response, AuthenticationException exception) throws IOException {
         response.setCharacterEncoding("UTF-8");
         response.getWriter().write(JSONObject.toJSONString(RestBean.failure(401, exception.getMessage())));
+    }
+
+    private CorsConfigurationSource corsConfiguration() {
+        CorsConfiguration cors = new CorsConfiguration();
+        // 允许前端地址跨域请求
+        cors.addAllowedOrigin(frontendUrl);
+        // 允许所有请求头
+        cors.addAllowedHeader("*");
+        // 允许所有HTTP方法: GET POST PUT DELETE
+        cors.addAllowedMethod("*");
+        // 允许cookies(记住我功能需要)
+        cors.setAllowCredentials(true);
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        // 将配置应用到所有路径
+        source.registerCorsConfiguration("/**", cors);
+        return source;
     }
 
     @Bean

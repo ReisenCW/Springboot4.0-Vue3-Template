@@ -44,6 +44,7 @@ import {User, Lock} from '@element-plus/icons-vue'
 import {reactive, ref} from "vue";
 import {ElMessage} from "element-plus";
 import {useRouter} from "vue-router";
+import { post } from '@/net';
 
 const router = useRouter()
 const formRef = ref()
@@ -66,8 +67,14 @@ const rules = {
 function login() {
     formRef.value.validate((valid) => {
         if (valid) {
-            ElMessage.success('登录成功')
-            // TODO: 调用后端接口
+            post('/api/auth/login', {
+                username: form.username,
+                password: form.password,
+                remember: form.remember
+            }, () => {
+                ElMessage.success('登录成功')
+                router.push('/index')
+            })
         }
     })
 }
