@@ -1,0 +1,153 @@
+<template>
+    <div class="login-container">
+        <div class="header">
+            <h1 class="title">登录</h1>
+        </div>
+        <div class="form-wrapper">
+            <el-form :model="form" :rules="rules" ref="formRef">
+                <el-form-item prop="username">
+                    <el-input v-model="form.username" maxlength="20" type="text" placeholder="用户名/邮箱">
+                        <template #prefix>
+                            <el-icon><User /></el-icon>
+                        </template>
+                    </el-input>
+                </el-form-item>
+                <el-form-item prop="password" style="margin-top: 30px;">
+                    <el-input v-model="form.password" type="password" maxlength="20" placeholder="密码" show-password>
+                        <template #prefix>
+                            <el-icon><Lock /></el-icon>
+                        </template>
+                    </el-input>
+                </el-form-item>
+                <el-row class="form-options">
+                    <el-col :span="12" class="remember-me">
+                        <el-checkbox v-model="form.remember" label="记住我"/>
+                    </el-col>
+                    <el-col :span="12" class="forget-password">
+                        <el-link @click="router.push('/forget')">忘记密码？</el-link>
+                    </el-col>
+                </el-row>
+            </el-form>
+        </div>
+        <div class="footer-actions">
+            <el-button @click="login()" class="login-button" type="primary" plain>立即登录</el-button>
+            <el-divider class="divider" border-style="dashed">
+                <span class="divider-text">没有账号?</span>
+            </el-divider>
+            <el-button @click="router.push('/register')" class="register-button" type="warning" plain>立即注册</el-button>
+        </div>
+    </div>
+</template>
+
+<script setup>
+import {User, Lock} from '@element-plus/icons-vue'
+import {reactive, ref} from "vue";
+import {ElMessage} from "element-plus";
+import {useRouter} from "vue-router";
+
+const router = useRouter()
+const formRef = ref()
+
+const form = reactive({
+    username: '',
+    password: '',
+    remember: false
+})
+
+const rules = {
+    username: [
+        { required: true, message: '请输入用户名' }
+    ],
+    password: [
+        { required: true, message: '请输入密码' }
+    ]
+}
+
+function login() {
+    formRef.value.validate((valid) => {
+        if (valid) {
+            ElMessage.success('登录成功')
+            // TODO: 调用后端接口
+        }
+    })
+}
+</script>
+
+<style scoped>
+.login-container {
+    text-align: center;
+    margin: 0 20px;
+}
+
+.header {
+    margin-top: 100px;
+}
+
+.title {
+    font-size: 28px;
+    font-weight: bold;
+    color: white;
+}
+
+.form-wrapper {
+    margin-top: 50px;
+    display: flex;
+    justify-content: center;
+}
+
+.form-wrapper :deep(.el-form) {
+    width: 80%;
+}
+
+.form-wrapper :deep(.el-input__wrapper) {
+    height: 45px;
+}
+
+.form-options {
+    margin-top: 30px;
+}
+
+.form-options :deep(.el-checkbox__label) {
+    font-size: 16px;
+    color: #f5f5f5;
+}
+
+.form-options :deep(.el-link) {
+    font-size: 16px;
+    color: #66b1ff;
+}
+
+.remember-me {
+    text-align: left;
+}
+
+.forget-password {
+    text-align: right;
+}
+
+.footer-actions {
+    margin-top: 60px;
+}
+
+.login-button, .register-button {
+    font-size: 18px;
+    width: 70%;
+    height: 50px;
+}
+
+.divider {
+    margin: 60px 0;
+    border-color: rgba(149, 231, 254, 0.6);
+}
+
+.divider :deep(.el-divider__text) {
+    background-color: rgba(87, 146, 162, 0.6);
+    border-radius: 10px;
+}
+
+.divider-text {
+    color: rgb(230, 224, 224);
+    font-size: 16px;
+    padding: 0 10px;
+}
+</style>
