@@ -9,9 +9,14 @@ const routes = [
       {
         path: '',
         name: 'welcome-login',
-        component: () => import('@/views/welcome/LoginPage.vue')
+        component: () => import('@/components/welcome/LoginPage.vue')
       }
     ]
+  }, 
+  {
+    path: '/index',
+    name: 'index',
+    component: () => import('@/views/IndexView.vue'),
   }
 ]
 
