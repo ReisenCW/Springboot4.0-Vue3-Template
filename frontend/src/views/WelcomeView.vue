@@ -1,7 +1,7 @@
 <template>
-    <div style="width: 100vw;height: 100vh;overflow: hidden;display: flex">
+    <div style="overflow: hidden;display: flex">
         <div class="auth-bg">
-            <el-image :src="authBg" fit="cover"/>
+            <el-image style="width: 100%; height: 100%" :src="authBg" fit="cover"/>
         </div>
         <div class="auth-panel">
             <router-view v-slot="{ Component }">
@@ -19,18 +19,24 @@ import authBg from '@/assets/authbg.jpg'
 
 <style scoped>
 .auth-bg {
-  display: flex;
+  position: absolute;
   width: 100vw;
   height: 100vh;
-  overflow: hidden;
 }
 
 .auth-panel {
     position: absolute;
     background-color: rgba(0, 0, 0, 0.7);
-    top: 20vh;
-    left: 33vw;
-    width: 34vw;
-    height: 60vh;
+    width: 30vw;
+    min-width: 400px;
+    height: 70vh;
+    min-height: 500px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 10px;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+    z-index: 1;
+    overflow-y: auto;
 }
 </style>

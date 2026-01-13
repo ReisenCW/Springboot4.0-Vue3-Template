@@ -82,12 +82,17 @@ function login() {
 
 <style scoped>
 .login-container {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     text-align: center;
-    margin: 0 20px;
+    padding: 0 40px;
+    box-sizing: border-box;
 }
 
 .header {
-    margin-top: 100px;
+    margin-bottom: 4vh;
 }
 
 .title {
@@ -97,13 +102,12 @@ function login() {
 }
 
 .form-wrapper {
-    margin-top: 50px;
     display: flex;
     justify-content: center;
 }
 
 .form-wrapper :deep(.el-form) {
-    width: 80%;
+    width: 100%;
 }
 
 .form-wrapper :deep(.el-input__wrapper) {
@@ -111,7 +115,7 @@ function login() {
 }
 
 .form-options {
-    margin-top: 30px;
+    margin-top: 20px;
 }
 
 .form-options :deep(.el-checkbox__label) {
@@ -133,17 +137,17 @@ function login() {
 }
 
 .footer-actions {
-    margin-top: 60px;
+    margin-top: 5vh;
 }
 
 .login-button, .register-button {
     font-size: 18px;
-    width: 70%;
-    height: 50px;
+    width: 80%;
+    height: 45px;
 }
 
 .divider {
-    margin: 60px 0;
+    margin: 3vh 0;
     border-color: rgba(149, 231, 254, 0.6);
 }
 
