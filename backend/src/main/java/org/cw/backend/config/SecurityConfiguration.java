@@ -20,10 +20,13 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.rememberme.JdbcTokenRepositoryImpl;
+import org.springframework.security.web.authentication.rememberme.PersistentTokenRepository;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import javax.sql.DataSource;
 import java.io.IOException;
 
 @Configuration
@@ -31,6 +34,12 @@ import java.io.IOException;
 public class SecurityConfiguration {
     @Value("${spring.frontend.url}")
     private String frontendUrl;
+
+    @Autowired
+    private DataSource dataSource;
+
+    @Autowired
+    private AccountService accountService;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -55,6 +64,14 @@ public class SecurityConfiguration {
                     .exceptionHandling(exception -> exception
                             .authenticationEntryPoint(this::onAuthenticationFailure)
                     )
+                    // 记住我功能的设置
+                    .rememberMe(remember -> remember
+                            .rememberMeParameter("remember")
+                            .tokenRepository(this.persistentTokenRepository())
+                            .tokenValiditySeconds(3600 * 24 * 7)
+                            .userDetailsService(accountService)
+                    )
+                    // 跨域设置
                     .cors(cors -> cors
                             .configurationSource(this.corsConfiguration())
                     )
@@ -97,6 +114,16 @@ public class SecurityConfiguration {
         // 将配置应用到所有路径
         source.registerCorsConfiguration("/**", cors);
         return source;
+    }
+
+    // 第一次运行时要设置setCreateTableOnStartup(true)
+    @Bean
+    public PersistentTokenRepository persistentTokenRepository() {
+        JdbcTokenRepositoryImpl tokenRepository = new JdbcTokenRepositoryImpl();
+        tokenRepository.setDataSource(dataSource);
+        tokenRepository.setCreateTableOnStartup(false);
+//        tokenRepository.setCreateTableOnStartup(true);
+        return tokenRepository;
     }
 
     @Bean
