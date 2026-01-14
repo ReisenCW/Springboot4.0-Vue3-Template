@@ -2,7 +2,7 @@
 DROP TABLE IF EXISTS account;
 
 CREATE TABLE account(
-    id INT PRIMARY KEY,
+    id INT PRIMARY KEY AUTO_INCREMENT,
     username VARCHAR(50),
     email VARCHAR(100),
     password VARCHAR(100)

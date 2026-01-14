@@ -5,6 +5,7 @@ import org.cw.backend.mapper.AccountMapper;
 import org.cw.backend.service.AuthorizationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.mail.MailException;
 import org.springframework.mail.MailSender;
@@ -12,6 +13,7 @@ import org.springframework.mail.SimpleMailMessage;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.Random;
@@ -27,6 +29,10 @@ public class AuthorizationServiceImpl implements AuthorizationService {
 
     @Autowired
     StringRedisTemplate redisTemplate;
+
+    @Lazy
+    @Autowired
+    BCryptPasswordEncoder bCryptPasswordEncoder;
 
     @Value("${spring.mail.username}")
     private String from;
@@ -53,14 +59,16 @@ public class AuthorizationServiceImpl implements AuthorizationService {
      * 4. 如果发送失败，删除Redis中对应值
      */
     @Override
-    public boolean sendValidationEmail(String email, String sessionId) {
+    public String sendValidationEmail(String email, String sessionId) {
         String key = "s:" + sessionId + "_e:" + email;
         // 如果key已存在，且剩余时间大于60s，则拒绝发送
         Long expire = redisTemplate.getExpire(key);
         if (expire != null && expire > 60) {
-            return false;
+            return "请求频繁, 请稍后再试";
         }
-
+        if(accountMapper.findAccountByNameOrEmail(email) != null) {
+            return "此邮箱已被注册";
+        }
         // 6位数
         Random r = new Random();
         int code = r.nextInt(900000) + 100000;
@@ -72,10 +80,31 @@ public class AuthorizationServiceImpl implements AuthorizationService {
         try {
             mailSender.send(mailMessage);
             redisTemplate.opsForValue().set(key, String.valueOf(code), 2, TimeUnit.MINUTES);
-            return true;
+            return null;
         } catch (MailException e) {
             e.printStackTrace();
-            return false;
+            return "邮件发送失败, 请联系管理员";
+        }
+    }
+
+    @Override
+    public String validateAndRegister(String username, String password, String email, String code, String sessionId) {
+        String key = "s:" + sessionId + "_e:" + email;
+        if(Boolean.TRUE.equals(redisTemplate.hasKey(key))) {
+            String s = redisTemplate.opsForValue().get(key);
+            if(s == null) return "验证码已失效, 请重新发送";
+            if (s.equals(code)) {
+                password = bCryptPasswordEncoder.encode(password);
+                if(accountMapper.createAccount(username, email, password) > 0) {
+                    return null;
+                } else {
+                    return "内部错误";
+                }
+            } else {
+                return "验证码错误";
+            }
+        } else {
+            return "请先发送验证码";
         }
     }
 }

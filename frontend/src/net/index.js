@@ -16,7 +16,7 @@ const defaultError = () => {
 };
 
 function post(url, data, successCallback, failureCallback = defaultFailureCallback, error = defaultError) {
-    axios.post(url, data, {
+    axios.post(url, new URLSearchParams(data), {
         headers: {
             "Content-Type": "application/x-www-form-urlencoded"
         },

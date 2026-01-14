@@ -44,7 +44,7 @@ public class SecurityConfiguration {
         try {
             http.
                     authorizeHttpRequests((requests) -> requests
-                            .requestMatchers("/api/auth/**").permitAll()
+                            .requestMatchers("/api/auth/**", "/error").permitAll()
                             // 所有请求登录后才能访问
                             .anyRequest().authenticated()
                     )
@@ -104,6 +104,7 @@ public class SecurityConfiguration {
         cors.addAllowedOrigin(frontendUrl);
         // 允许所有请求头
         cors.addAllowedHeader("*");
+        cors.addExposedHeader("*");
         // 允许所有HTTP方法: GET POST PUT DELETE
         cors.addAllowedMethod("*");
         // 允许cookies(记住我功能需要)
