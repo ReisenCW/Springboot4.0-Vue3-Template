@@ -44,9 +44,11 @@ import {User, Lock} from '@element-plus/icons-vue'
 import {reactive, ref} from "vue";
 import {ElMessage} from "element-plus";
 import {useRouter} from "vue-router";
-import { post } from '@/net';
+import { post, get } from '@/net';
+import {useStore} from "@/stores/counter";
 
 const router = useRouter()
+const store = useStore()
 const formRef = ref()
 
 const form = reactive({
@@ -73,7 +75,12 @@ function login() {
                 remember: form.remember
             }, () => {
                 ElMessage.success('登录成功')
-                router.push('/index')
+                get('/api/user/me', (message) => {
+                    store.auth.user = message;
+                    router.push('/index');
+                }, () => {
+                    store.auth.user = null;
+                });
             })
         }
     })

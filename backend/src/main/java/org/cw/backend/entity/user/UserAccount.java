@@ -1,11 +1,10 @@
-package org.cw.backend.entity;
+package org.cw.backend.entity.user;
 
 import lombok.Data;
 
 @Data
-public class Account {
+public class UserAccount {
     int id;
     String username;
     String email;
-    String password;
 }

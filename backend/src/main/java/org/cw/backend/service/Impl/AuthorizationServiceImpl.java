@@ -1,6 +1,6 @@
 package org.cw.backend.service.Impl;
 
-import org.cw.backend.entity.Account;
+import org.cw.backend.entity.auth.Account;
 import org.cw.backend.mapper.AccountMapper;
 import org.cw.backend.service.AuthorizationService;
 import org.springframework.beans.factory.annotation.Autowired;

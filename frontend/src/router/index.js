@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { useStore } from '@/stores/counter'
 
 const routes = [
   {
@@ -37,6 +38,19 @@ const router = createRouter({
   scrollBehavior(to, from, savedPosition) {
     return savedPosition || {top: 0}
   },
+})
+
+router.beforeEach((to, from, next) => {
+  const store = useStore()
+  if(store.auth.user !== null && to.name.startsWith('welcome')) {
+    next('/index')
+  } else if(store.auth.user === null && to.fullPath.startsWith('/index')) {
+    next('/')
+  } else if(to.matched.length === 0){
+    next('/index')
+  } else {
+    next()
+  }
 })
 
 export default router
