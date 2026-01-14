@@ -154,17 +154,20 @@ function register() {
 }
 
 function sendVerifyCode() {
+    cooldown.value = 60
     post("/api/auth/register-email-send",
         {
             email: form.email
         },
         (message) => {
             ElMessage.success(message)
-            cooldown.value = 60
             const timer = setInterval(() => {
                 cooldown.value--
                 if(cooldown.value <= 0) clearInterval(timer)
             }, 1000)
+        }, (message) => {
+            ElMessage.error(message)
+            cooldown.value = 0
         }
     )
 }
