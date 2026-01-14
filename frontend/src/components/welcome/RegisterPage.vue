@@ -127,11 +127,24 @@ const rules = {
 }
 
 function register() {
-
+    formRef.value.validate((isValid)=> {
+        if(isValid) {
+            // Perform registration logic here
+        } else {
+            ElMessage.error('请正确填写所有表单项')
+        }
+    })
 }
 
 function sendVerifyCode() {
-
+    post("/api/auth/email-validate", 
+        {
+            email: form.email
+        },
+        (message) => {
+            ElMessage.success(message)
+        }
+    )
 }
 
 </script>

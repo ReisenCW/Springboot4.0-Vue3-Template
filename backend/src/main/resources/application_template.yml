@@ -1,0 +1,28 @@
+# 请仿照该template文件创建application.yml文件，并填写相应的信息
+spring:
+  frontend:
+    url: {YOUR_FRONTEND_URL}
+  data:
+    redis:
+      database: 0
+      port: 6379
+      host: localhost
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/learnspring
+    username: {YOUR_DB_USERNAME}
+    password: "{YOUR_DB_PASSWORD}"
+  application:
+    name: backend
+  mail:
+    host: smtp.qq.com
+    port: 465
+    username: {YOUR_MAIL_ADDRESS}
+    password: {YOUR_MAIL_AUTH_CODE}
+    properties:
+      from: {YOUR_MAIL_ADDRESS}
+      mail:
+        smtp:
+          auth: true
+          ssl:
+            enable: true

@@ -4,20 +4,18 @@ import com.alibaba.fastjson2.JSONObject;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.cw.backend.entity.RestBean;
-import org.cw.backend.service.AccountService;
+import org.cw.backend.service.AuthorizationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.rememberme.JdbcTokenRepositoryImpl;
@@ -39,14 +37,14 @@ public class SecurityConfiguration {
     private DataSource dataSource;
 
     @Autowired
-    private AccountService accountService;
+    private AuthorizationService authorizationService;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         try {
             http.
                     authorizeHttpRequests((requests) -> requests
-                            .requestMatchers("/api/auth/login").permitAll()
+                            .requestMatchers("/api/auth/**").permitAll()
                             // 所有请求登录后才能访问
                             .anyRequest().authenticated()
                     )
@@ -69,7 +67,7 @@ public class SecurityConfiguration {
                             .rememberMeParameter("remember")
                             .tokenRepository(this.persistentTokenRepository())
                             .tokenValiditySeconds(3600 * 24 * 7)
-                            .userDetailsService(accountService)
+                            .userDetailsService(authorizationService)
                     )
                     // 跨域设置
                     .cors(cors -> cors
