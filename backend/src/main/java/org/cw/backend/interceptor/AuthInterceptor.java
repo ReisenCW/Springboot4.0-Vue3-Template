@@ -21,6 +21,9 @@ public class AuthInterceptor implements HandlerInterceptor {
     public boolean preHandle(final HttpServletRequest request, final HttpServletResponse response, final Object handler) throws Exception {
         SecurityContext context = SecurityContextHolder.getContext();
         Authentication authentication = context.getAuthentication();
+        if (authentication == null || authentication.getPrincipal().equals("anonymousUser")) {
+            return true;
+        }
         User user = (User) authentication.getPrincipal();
         String username = user.getUsername();
         UserAccount userAccount = accountMapper.findUserAccountByNameOrEmail(username);
