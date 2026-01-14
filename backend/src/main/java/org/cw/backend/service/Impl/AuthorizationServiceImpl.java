@@ -95,9 +95,8 @@ public class AuthorizationServiceImpl implements AuthorizationService {
      * 2. 从Redis获取验证码并校验
      * 3. 密码加密
      * 4. 创建用户
-     * 5. 删除Redis中的验证码
+     * 5. 若成功则从Redis中删除验证码
      */
-
     @Override
     public String validateAndRegister(String username, String password, String email, String code, String sessionId) {
         Account account = accountMapper.findAccountByNameOrEmail(username);
@@ -124,6 +123,10 @@ public class AuthorizationServiceImpl implements AuthorizationService {
         }
     }
 
+    /**
+     * 1. 从Redis获取验证码并校验
+     * 2. 若成功则从Redis中删除验证码
+     */
     @Override
     public String validateEmailOnly(String email, String code, String sessionId) {
         String key = getRedisKey(sessionId, email, true);
@@ -131,6 +134,7 @@ public class AuthorizationServiceImpl implements AuthorizationService {
             String s = redisTemplate.opsForValue().get(key);
             if(s == null) return "验证码已失效, 请重新发送";
             if (s.equals(code)) {
+                redisTemplate.delete(key);
                 return null;
             } else {
                 return "验证码错误";
@@ -140,12 +144,20 @@ public class AuthorizationServiceImpl implements AuthorizationService {
         }
     }
 
+    /**
+     * 1. 密码加密
+     * 2. 更新密码
+     */
     @Override
     public boolean resetPassword(String email, String password) {
         password = bCryptPasswordEncoder.encode(password);
         return accountMapper.resetPassword(email, password) > 0;
     }
 
+    /**
+     * @param requireAccountExist 是否要求账号已存在(重置密码时为true, 注册时为false)
+     * @return 生成Redis存储Key, 用于标识验证码
+     */
     private String getRedisKey(String sessionId, String email, boolean requireAccountExist) {
         return "s:" + sessionId + "_e:" + email + "_:" + requireAccountExist;
     }
