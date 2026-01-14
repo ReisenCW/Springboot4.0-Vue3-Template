@@ -154,7 +154,7 @@ function register() {
 }
 
 function sendVerifyCode() {
-    post("/api/auth/email-validate", 
+    post("/api/auth/register-email-send",
         {
             email: form.email
         },

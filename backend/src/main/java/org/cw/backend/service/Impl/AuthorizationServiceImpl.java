@@ -52,21 +52,24 @@ public class AuthorizationServiceImpl implements AuthorizationService {
     }
 
     /**
-     * 待实现
      * 1. 生成对应验证码
      * 2. 将 <email, 验证码> 存入 Redis(过期时间2min)
      * 3. 发送验证码
      * 4. 如果发送失败，删除Redis中对应值
      */
     @Override
-    public String sendValidationEmail(String email, String sessionId) {
-        String key = "s:" + sessionId + "_e:" + email;
+    public String sendValidationEmail(String email, String sessionId, boolean requireAccountExist) {
+        String key = getRedisKey(sessionId, email, requireAccountExist);
         // 如果key已存在，且剩余时间大于60s，则拒绝发送
         Long expire = redisTemplate.getExpire(key);
         if (expire != null && expire > 60) {
             return "请求频繁, 请稍后再试";
         }
-        if(accountMapper.findAccountByNameOrEmail(email) != null) {
+        Account account = accountMapper.findAccountByNameOrEmail(email);
+        if(requireAccountExist && account == null) {
+            return "该邮箱未注册";
+        }
+        if(!requireAccountExist && account != null) {
             return "此邮箱已被注册";
         }
         // 6位数
@@ -87,15 +90,28 @@ public class AuthorizationServiceImpl implements AuthorizationService {
         }
     }
 
+    /**
+     * 1. 判断用户名是否存在
+     * 2. 从Redis获取验证码并校验
+     * 3. 密码加密
+     * 4. 创建用户
+     * 5. 删除Redis中的验证码
+     */
+
     @Override
     public String validateAndRegister(String username, String password, String email, String code, String sessionId) {
-        String key = "s:" + sessionId + "_e:" + email;
+        Account account = accountMapper.findAccountByNameOrEmail(username);
+        if(account != null) {
+            return "该用户已存在";
+        }
+        String key = getRedisKey(sessionId, email, false);
         if(Boolean.TRUE.equals(redisTemplate.hasKey(key))) {
             String s = redisTemplate.opsForValue().get(key);
             if(s == null) return "验证码已失效, 请重新发送";
             if (s.equals(code)) {
                 password = bCryptPasswordEncoder.encode(password);
                 if(accountMapper.createAccount(username, email, password) > 0) {
+                    redisTemplate.delete(key);
                     return null;
                 } else {
                     return "内部错误";
@@ -106,5 +122,31 @@ public class AuthorizationServiceImpl implements AuthorizationService {
         } else {
             return "请先发送验证码";
         }
+    }
+
+    @Override
+    public String validateEmailOnly(String email, String code, String sessionId) {
+        String key = getRedisKey(sessionId, email, true);
+        if(Boolean.TRUE.equals(redisTemplate.hasKey(key))) {
+            String s = redisTemplate.opsForValue().get(key);
+            if(s == null) return "验证码已失效, 请重新发送";
+            if (s.equals(code)) {
+                return null;
+            } else {
+                return "验证码错误";
+            }
+        } else {
+            return "请先发送验证码";
+        }
+    }
+
+    @Override
+    public boolean resetPassword(String email, String password) {
+        password = bCryptPasswordEncoder.encode(password);
+        return accountMapper.resetPassword(email, password) > 0;
+    }
+
+    private String getRedisKey(String sessionId, String email, boolean requireAccountExist) {
+        return "s:" + sessionId + "_e:" + email + "_:" + requireAccountExist;
     }
 }

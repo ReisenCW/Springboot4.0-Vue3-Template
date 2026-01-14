@@ -118,14 +118,6 @@ const validateRepeatPwd = (rule, value, callback) => {
     }
 }
 
-const emailVerification = () => {
-    active.value = 1;
-}
-
-const resetPassword = () => {
-    active.value = 0;
-}
-
 const rules_0 = {
     email: [
         { required: true, type: 'email', message: '请输入合法的电子邮件地址', trigger: ['blur', 'change'] }
@@ -147,7 +139,7 @@ const rules_1 = {
 }
 
 function sendVerifyCode() {
-    post("/api/auth/email-validate", 
+    post("/api/auth/reset-email-send",
         {
             email: form.email
         },
@@ -160,6 +152,43 @@ function sendVerifyCode() {
             }, 1000)
         }
     )
+}
+
+const emailVerification = () => {
+    formRef.value.validate((isValid)=> {
+        if(isValid) {
+            post("/api/auth/reset-email-validate", 
+                {
+                    email: form.email,
+                    verifyCode: form.verifyCode
+                },
+                (message) => {
+                    ElMessage.success(message)
+                    active.value++;
+                }
+            )
+        } else {
+            ElMessage.error('请正确填写电子邮箱地址和验证码')
+        }
+    })
+}
+
+const resetPassword = () => {
+    formRef.value.validate((isValid)=> {
+        if(isValid) {
+            post("/api/auth/reset", 
+                {
+                    password: form.password
+                },
+                (message) => {
+                    ElMessage.success(message)
+                    router.push('/');
+                }
+            )
+        } else {
+            ElMessage.error('请正确填写新的密码')
+        }
+    })
 }
 
 </script>
